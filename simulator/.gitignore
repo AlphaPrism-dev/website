@@ -1,0 +1,8 @@
+.work/
+dist/
+__pycache__/
+.venv/
+*.mod
+*.elf
+.ruff_cache/
+/AlphaPrism-Simulator.zip

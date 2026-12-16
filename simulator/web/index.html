@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#17191c" />
+    <meta
+      name="description"
+      content="Try AlphaPrism on a simulated Sony α7 III. Explore the Mods tab with the camera controls or your keyboard."
+    />
+    <title>AlphaPrism Simulator · Sony α7 III</title>
+    <link rel="icon" href="prism.svg" />
+    <link rel="preload" as="image" href="assets/a7iii.png" />
+    <link rel="stylesheet" href="body.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1><img src="prism.svg" width="31" alt="" />AlphaPrism <span>Simulator</span></h1>
+        <p>AlphaPrism adds open-source mods to Sony BIONZ cameras.</p>
+      </div>
+      <div class="links">
+        <button id="about" title="Build, source and credits">About</button>
+        <a href="https://github.com/AlphaPrism-dev" target="_blank" rel="noopener"
+          >GitHub <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg
+        ></a>
+      </div>
+    </header>
+    <div id="viewport">
+      <main id="stage" aria-label="Sony α7 III">
+        <div id="display" aria-label="Camera LCD">
+          <div id="live" hidden>
+            <div class="hud"><b>M</b><i>3:2</i> RAW <span>▰▰▰</span></div>
+            <div class="aim"></div>
+            <canvas width="640" height="480" id="overlay"></canvas>
+            <div class="exposure">
+              <span>1/125</span><span>F4.0</span><span>±0.0</span><span>ISO 100</span>
+            </div>
+          </div>
+          <div id="lcd">
+            <div id="tabs" aria-label="Camera menu tabs">
+              <button aria-label="Camera Settings 1">
+                <svg viewBox="0 0 32 24">
+                  <path d="M2 6h6l3-4h9l3 4h7v16H2Z" />
+                  <circle cx="16" cy="14" r="6" fill="black" /></svg
+                >1
+              </button>
+              <button aria-label="Camera Settings 2">
+                <svg viewBox="0 0 32 24">
+                  <path d="M2 6h6l3-4h9l3 4h7v16H2Z" />
+                  <circle cx="16" cy="14" r="6" fill="black" /></svg
+                >2
+              </button>
+              <button aria-label="Network">
+                <svg viewBox="0 0 32 24">
+                  <path d="M1 6Q16 -5 31 6L16 23Z" />
+                  <path
+                    d="M6 12Q16 4 26 12M10 17Q16 12 22 17"
+                    stroke="black"
+                    stroke-width="2.5"
+                    fill="none"
+                  />
+                </svg>
+              </button>
+              <button aria-label="Playback">
+                <svg viewBox="0 0 32 24">
+                  <path d="M2 2h28v20H2Z" />
+                  <path d="M12 5 24 12 12 19Z" fill="black" />
+                </svg>
+              </button>
+              <button aria-label="Setup">
+                <svg viewBox="0 0 32 24">
+                  <path d="M2 6h28v16H2ZM10 1h12v6h-3V4h-6v3h-3Z" />
+                  <path d="M2 12h28m-16 0v4h4v-4" stroke="black" stroke-width="2" fill="none" />
+                </svg>
+              </button>
+              <button aria-label="My Menu">★</button>
+              <button aria-label="Mods">
+                <img src="assets/mods.png" alt="Mods" id="icon" /><span hidden>★</span>
+              </button>
+            </div>
+            <div class="titlebar"><b id="lcdTitle">Mods</b><span id="pg"></span></div>
+            <div id="pages"></div>
+            <div id="rows" aria-live="polite"></div>
+            <div id="legend">
+              <button data-key="speed"><b>Fn</b> Tab</button><button data-key="ok">◉ Enter</button
+              ><button data-key="menu"><b>MENU</b> Return</button>
+            </div>
+          </div>
+        </div>
+        <div id="cam">
+          <img id="body" src="assets/a7iii.png" alt="Rear of the Sony α7 III" draggable="false" />
+          <div id="monitor" aria-hidden="true"></div>
+          <div id="glass"></div>
+          <div
+            id="wheel"
+            role="group"
+            aria-label="Control wheel"
+            title="Drag around the rim to turn, or click a direction"
+          >
+            <div id="rim"></div>
+            <svg id="orbit" class="trail" viewBox="-113 -113 226 226" aria-hidden="true">
+              <defs>
+                <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#ffbb00" stop-opacity="0" />
+                  <stop offset=".65" stop-color="#ffdb14" stop-opacity=".9" />
+                  <stop offset="1" stop-color="#fff891" />
+                </linearGradient>
+              </defs>
+              <g>
+                <path
+                  d="M-44-94 A104 104 0 0 1 104 0 Q98 10 92 0 A94 94 0 0 0-44-94"
+                  fill="url(#gold)"
+                />
+                <circle cx="98" r="7" fill="#ffffcc" />
+              </g>
+            </svg>
+            <button id="up" aria-label="Up"></button>
+            <button id="right" aria-label="Right"></button>
+            <button id="down" aria-label="Down"></button>
+            <button id="left" aria-label="Left"></button>
+            <button id="ok" aria-label="Center · Select"></button>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="toast" role="status"></div>
+    <nav aria-label="Simulator controls">
+      <div id="views" role="group" aria-label="View">
+        <button id="view-lcd" data-view="lcd" title="LCD only" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M6 10V9h2m8 6h2v-1" /></svg
+          >LCD
+        </button>
+        <button
+          id="view-camera"
+          data-view="camera"
+          title="Camera with the LCD built in"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 7h3l1-3h6l1 3h5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"
+            />
+            <rect x="5" y="10" width="9" height="7" rx="1" />
+            <circle cx="18" cy="14" r="1.25" /></svg
+          >Camera
+        </button>
+        <button id="view-stacked" data-view="stacked" title="LCD above the camera" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="7" rx="1.5" />
+            <path d="M5 15h4l1-2h4l1 2h4v6H5zM8 18h4m4 0h.1" /></svg
+          >Stacked
+        </button>
+      </div>
+      <button id="help">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9 9a3 3 0 1 1 4 2.8Q12 12.2 12 14M12 17v.1" /></svg
+        >Controls
+      </button>
+      <button id="magnify" hidden aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3" /></svg
+        ><span>Zoom keys</span>
+      </button>
+      <button id="restart" title="Reset settings and return to Mods">
+        <svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 6" /></svg>Reset
+      </button>
+    </nav>
+    <div id="panel">
+      <div class="camera"><b>Sony α7 III</b><small>Firmware 4.04</small></div>
+      <button id="timePreview" hidden aria-haspopup="dialog" aria-controls="timeLab">
+        <span>▶ Preview time-lapse</span>
+        <small id="timeState">Separate web app</small>
+      </button>
+      <label
+        >Build<select id="channel">
+          <option value="stable">Stable · Test pack</option>
+          <option selected value="dev">Development</option>
+        </select></label
+      >
+      <label
+        >Installed mods<select id="scope">
+          <option value="verified">Hardware tested</option>
+          <option value="package">Latest α7 III package</option>
+          <option value="all" selected>All α7 III mods</option>
+          <option value="catalog">All cameras · Catalog</option>
+        </select></label
+      >
+      <button id="compat" aria-haspopup="dialog">
+        <span
+          >Compatibility <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg
+        ></span>
+        <small id="status" role="status">Loading menu…</small>
+      </button>
+    </div>
+    <dialog id="timeLab" aria-label="Time Lapse Overdrive sequence simulator">
+      <form method="dialog">
+        <button>← Back to camera</button>
+        <span id="timeNote">Separate simulator. Changes here stay in the preview.</span>
+      </form>
+      <iframe title="Time Lapse Overdrive"></iframe>
+    </dialog>
+    <dialog id="guide" aria-labelledby="controlsTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <h2 id="controlsTitle">Camera controls</h2>
+      <dl>
+        <div>
+          <dt>Wheel · ↑ ↓</dt>
+          <dd>Drag the wheel, scroll or use the joystick to highlight an item.</dd>
+        </div>
+        <div>
+          <dt>Left / Right</dt>
+          <dd>Change pages. Move up from the first row to select a tab.</dd>
+        </div>
+        <div>
+          <dt>Center · Enter</dt>
+          <dd>Open, switch a mod on or off, or cycle a setting. Select &lt; Back to leave a folder.</dd>
+        </div>
+        <div>
+          <dt>MENU · Esc</dt>
+          <dd>Return from a submenu or switch between the menu and live view.</dd>
+        </div>
+        <div>
+          <dt>Fn · F</dt>
+          <dd>Move to the next tab. The six Sony tabs are navigation only.</dd>
+        </div>
+        <div>
+          <dt>Color</dt>
+          <dd>
+            Open Film Sims 3D or Recipe Lab. Step with ← →, jump with ↑ ↓ and lock with Enter. MENU
+            returns to the menu.
+          </dd>
+        </div>
+        <div>
+          <dt>Time Lapse Overdrive</dt>
+          <dd>
+            ON arms the controller. To try a sequence, choose Preview time-lapse below the camera.
+            This opens the separate web simulator with your settings.
+          </dd>
+        </div>
+        <div>
+          <dt>LCD</dt>
+          <dd>
+            Click a highlighted row to enter. Touch and mouse are shortcuts for the wheel. Enable Menu
+            Touch Full for swipe navigation.
+          </dd>
+        </div>
+      </dl>
+    </dialog>
+    <dialog id="report" aria-labelledby="reportTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <h2 id="reportTitle">Compatibility</h2>
+      <p id="version"></p>
+      <p id="scopeNote"></p>
+      <p>
+        ARM runs original mod code with simulated camera services. Menus and switches use the loader
+        without the hardware effect. No photos, transfers or video are recorded.
+      </p>
+      <div id="details"></div>
+      <a href="compatibility.html" target="_blank" rel="noopener">Open full build report ↗</a>
+    </dialog>
+    <dialog id="credits" aria-labelledby="creditsTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <h2 id="creditsTitle">AlphaPrism Simulator</h2>
+      <p>Independent preview for the Sony α7 III on firmware 4.04. Nothing connects to your camera.</p>
+      <p>
+        The Mods tab uses AlphaPrism’s loader code. The Sony interface is a visual reconstruction. The
+        other tabs show their names only. The live image is a fixed photograph.
+      </p>
+      <p id="refs"></p>
+      <p>
+        <a href="https://github.com/jebagu/alphaprism-simulator" target="_blank" rel="noopener">Simulator on GitHub</a> ·
+        <a href="source.zip" download>Source and notices</a> ·
+        <a href="compatibility.html" target="_blank" rel="noopener">Build report</a>
+      </p>
+      <p>
+        Rear artwork adapted from
+        <a href="https://commons.wikimedia.org/wiki/File:Sony_Alpha7_III_20_apr_2018d.jpg"
+          >昼落ち’s photo</a
+        >
+        under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The Time Lapse
+        Overdrive project reconstructed the perspective, controls and lighting with ImageGen and cleared
+        the LCD. The simulator reuses that project’s mountain scene and camera controls.
+      </p>
+      <p>
+        <a href="https://helpguide.sony.net/ilc/1720/v1/en/contents/TP0001653096.html"
+          >Sony MENU guide</a
+        >
+        · <a href="https://github.com/AlexAltea/unicorn.js">Unicorn.js</a>
+      </p>
+    </dialog>
+    <script src="body.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
